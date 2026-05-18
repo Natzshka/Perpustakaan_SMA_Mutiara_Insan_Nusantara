@@ -1,13 +1,49 @@
-// lib/screens/books/books_screen.dart
+/// Package Import
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+/// Widget Import
 import '../../widgets/clock_card.dart';
 import '../../widgets/searchbar.dart';
 import '../../widgets/fab.dart';
+import '../../widgets/book/book_detail_bottomsheet.dart';
 
-class BooksScreen extends StatelessWidget {
+/// Logic Import
+import '../../controllers/books_controller.dart';
+import '../../models/bukuModel.dart';
+
+class BooksScreen extends StatefulWidget {
   const BooksScreen({super.key});
+
+  @override
+  State<BooksScreen> createState() => _BooksScreenState();
+}
+
+class _BooksScreenState extends State<BooksScreen> {
+
+  final BukuController bukuController =
+  BukuController();
+
+  List<bukuModel> books = [];
+
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadBooks();
+  }
+
+  Future<void> loadBooks() async {
+
+    final result =
+    await bukuController.getBooks();
+
+    setState(() {
+      books = result;
+      isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +102,7 @@ class BooksScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '4 Total',
+                          '${books.length} Total',
                           style: TextStyle(
                             color: const Color(0xFF5A5CE5),
                             fontSize: 14,
@@ -79,29 +115,57 @@ class BooksScreen extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     /// BOOK LIST
-                    _buildBookCard(
-                      image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f',
-                      title: 'Vagabond',
-                      author: 'Takehiko Inoue',
-                      category: 'Pengembangan Diri',
-                    ),
+                    isLoading
 
-                    const SizedBox(height: 14),
+                        ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
 
-                    _buildBookCard(
-                      image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794',
-                      title: 'Vinland Saga',
-                      author: 'Makoto Yukimura',
-                      category: 'Keikhlasan',
-                    ),
+                        : books.isEmpty
 
-                    const SizedBox(height: 14),
+                        ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Text(
+                          'Belum ada data buku',
+                        ),
+                      ),
+                    )
 
-                    _buildBookCard(
-                      image: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d',
-                      title: 'The Climber',
-                      author: 'Shin-Ichi Sakamoto',
-                      category: 'Filsafat',
+                        : Column(
+
+                      children: books.map((book) {
+
+                        return Padding(
+
+                          padding: const EdgeInsets.only(
+                            bottom: 14,
+                          ),
+
+                          child: _buildBookCard(
+
+                            title: book.judulBuku,
+
+                            author: book.pengarang,
+
+                            stock: book.stokTersedia.toString(),
+
+                            image:
+                            'https://images.unsplash.com/photo-1544947950-fa07a98d237f',
+
+                            onTap: () {
+                              showBookDetailBottomSheet(
+                                context: context,
+                                book: book,
+                              );
+                            },
+                          ),
+                        );
+
+                      }).toList(),
                     ),
 
                     // Spacer bawah agar list item terakhir tidak tertimpa navbar transparan
@@ -120,9 +184,12 @@ class BooksScreen extends StatelessWidget {
     required String image,
     required String title,
     required String author,
-    required String category,
+    required String stock,
+    required VoidCallback onTap,
   }) {
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -151,16 +218,25 @@ class BooksScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8ECFF),
-                    borderRadius: BorderRadius.circular(8),
+                    color: int.parse(stock) > 0
+                        ? Colors.green.withOpacity(0.1)
+                        : Colors.red.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    category,
-                    style: const TextStyle(
-                      color: Color(0xFF5A5CE5),
-                      fontSize: 11,
+                      int.parse(stock) > 0
+                          ? 'Stok: $stock'
+                          : 'Stok Habis',
+                    style: TextStyle(
+                      color: int.parse(stock) > 0
+                          ? Colors.green
+                          : Colors.red,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -168,10 +244,10 @@ class BooksScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 18, // Lebih pas untuk ukuran kartu mobile
+                    fontSize: 17, // Lebih pas untuk ukuran kartu mobile
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF1F2041),
                   ),
@@ -180,8 +256,8 @@ class BooksScreen extends StatelessWidget {
                 Text(
                   author,
                   style: TextStyle(
-                    color: Colors.grey.shade500,
-                    fontSize: 14,
+                    color: Colors.grey.shade700,
+                    fontSize: 13,
                   ),
                 ),
               ],
@@ -196,18 +272,19 @@ class BooksScreen extends StatelessWidget {
                 onPressed: () {},
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(8),
-                icon: const Icon(LucideIcons.pencil, size: 20, color: Color(0xFF5A5CE5)),
+                icon: const Icon(LucideIcons.pencil, size: 22, color: Color(0xFF5A5CE5)),
               ),
               IconButton(
                 onPressed: () {},
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(8),
-                icon: const Icon(LucideIcons.trash2, size: 20, color: Colors.redAccent),
+                icon: const Icon(LucideIcons.trash2, size: 22, color: Colors.redAccent),
               ),
             ],
           )
         ],
       ),
+    )
     );
   }
 }

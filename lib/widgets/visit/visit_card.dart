@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import '../../models/logKunjunganModel.dart';
+import '../../../models/logKunjunganModel.dart';
 
 class VisitCard extends StatelessWidget {
   final logKunjunganModel visit;
@@ -17,7 +17,6 @@ class VisitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -46,7 +45,7 @@ class VisitCard extends StatelessWidget {
     );
   }
 
-  // ================= AVATAR =================
+  /// Avatar
   Widget _buildAvatar() {
     return const CircleAvatar(
       radius: 24,
@@ -59,7 +58,7 @@ class VisitCard extends StatelessWidget {
     );
   }
 
-  // ================= CONTENT =================
+  /// Content
   Widget _buildContent() {
     return Expanded(
       child: Column(

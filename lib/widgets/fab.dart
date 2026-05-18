@@ -14,11 +14,11 @@ class AppFab extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 60),
+      padding: const EdgeInsets.only(bottom: 70),
       child: FloatingActionButton(
         onPressed: onPressed,
         backgroundColor: const Color(0xFF5A5CE5),
-        elevation: 4,
+        elevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),

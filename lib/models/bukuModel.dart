@@ -4,8 +4,8 @@ class bukuModel {
   final String pengarang;
   final String penerbit;
   final String isbn;
-  final String stokTotal;
-  final String stokTersedia;
+  final int stokTotal;
+  final int stokTersedia;
   final String tanggalInput;
   final String idAdmin;
 

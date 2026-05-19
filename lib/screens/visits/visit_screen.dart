@@ -39,6 +39,8 @@ class VisitScreen extends StatefulWidget {
 
     DateTime? selectedDate;
 
+    String activeFilter = '';
+
     @override
     void initState() {
       super.initState();
@@ -57,33 +59,22 @@ class VisitScreen extends StatefulWidget {
     }
 
     void searchVisit(String keyword) {
-
-      final query =
-      keyword.toLowerCase();
-
+      final query = keyword.toLowerCase();
       setState(() {
-
         filteredVisits =
             visits.where((visit) {
-
               return
-
                 visit.namaSiswa
                     .toLowerCase()
                     .contains(query)
-
                     ||
-
                     visit.kelas
                         .toLowerCase()
                         .contains(query)
-
                     ||
-
                     visit.keperluan
                         .toLowerCase()
                         .contains(query);
-
             }).toList();
       });
     }
@@ -182,6 +173,7 @@ class VisitScreen extends StatefulWidget {
               Searchbar(
                 controller: searchController,
                 onChanged: searchVisit,
+                hintText: 'Cari pengunjung...',
                 onFilterTap: () {
                   showModalBottomSheet(
                     context: context,
@@ -212,6 +204,7 @@ class VisitScreen extends StatefulWidget {
 
                               onTap: () {
                                 setState(() {
+                                  activeFilter = 'Terbaru';
                                   filteredVisits.sort(
                                         (a, b) =>
                                         b.idKunjungan.compareTo(
@@ -234,6 +227,7 @@ class VisitScreen extends StatefulWidget {
 
                               onTap: () {
                                 setState(() {
+                                  activeFilter = 'Nama A-Z';
                                   filteredVisits.sort(
                                         (a, b) =>
                                         a.namaSiswa.compareTo(
@@ -255,6 +249,9 @@ class VisitScreen extends StatefulWidget {
                               ),
 
                               onTap: () {
+                                setState(() {
+                                  activeFilter = 'Tanggal Terpilih';
+                                });
                                 Navigator.pop(context);
                                 Future.delayed(const Duration(milliseconds: 150), () {
                                   pickDateFilter();
@@ -267,6 +264,7 @@ class VisitScreen extends StatefulWidget {
                               title: const Text('Reset Filter'),
                               onTap: () {
                                 setState(() {
+                                  activeFilter = '';
                                   selectedDate = null;
                                   filteredVisits = visits;
                                 });
@@ -280,6 +278,73 @@ class VisitScreen extends StatefulWidget {
                   );
                 },
               ),
+
+              if (activeFilter.isNotEmpty) ...[
+
+                const SizedBox(height: 14),
+
+                Container(
+
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+
+                  decoration: BoxDecoration(
+
+                    color:
+                    Colors.indigo
+                        .withOpacity(0.08),
+
+                    borderRadius:
+                    BorderRadius.circular(14),
+                  ),
+
+                  child: Row(
+
+                    children: [
+
+                      const Icon(
+                        LucideIcons.slidersHorizontal,
+                        size: 18,
+                        color: Colors.indigo,
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      Expanded(
+                        child: Text(
+
+                          'Filter: $activeFilter',
+
+                          style: const TextStyle(
+                            color: Colors.indigo,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
+                      GestureDetector(
+
+                        onTap: () {
+
+                          setState(() {
+
+                            activeFilter = '';
+                            filteredVisits = visits;
+                          });
+                        },
+
+                        child: const Icon(
+                          LucideIcons.x,
+                          size: 18,
+                          color: Colors.indigo,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 24),
 

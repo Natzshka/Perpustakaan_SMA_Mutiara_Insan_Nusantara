@@ -7,6 +7,8 @@ import '../../widgets/clock_card.dart';
 import '../../widgets/searchbar.dart';
 import '../../widgets/fab.dart';
 import '../../widgets/book/book_detail_bottomsheet.dart';
+import '../../widgets/book/book_form_bottomsheet.dart';
+import '../../widgets/delete_confirm_dialog.dart';
 
 /// Logic Import
 import '../../controllers/books_controller.dart';
@@ -21,12 +23,16 @@ class BooksScreen extends StatefulWidget {
 
 class _BooksScreenState extends State<BooksScreen> {
 
-  final BukuController bukuController =
-  BukuController();
+  final BukuController bukuController = BukuController();
+
+  final TextEditingController searchController = TextEditingController();
 
   List<bukuModel> books = [];
+  List<bukuModel> filteredBooks = [];
 
   bool isLoading = true;
+
+  String activeFilter = '';
 
   @override
   void initState() {
@@ -36,12 +42,37 @@ class _BooksScreenState extends State<BooksScreen> {
 
   Future<void> loadBooks() async {
 
-    final result =
-    await bukuController.getBooks();
+    final result = await bukuController.getBooks();
 
     setState(() {
       books = result;
+      filteredBooks = result;
       isLoading = false;
+    });
+  }
+
+  void searchBooks(String keyword) {
+    final query = keyword.toLowerCase();
+    setState(() {
+      filteredBooks =
+          books.where((book) {
+            return
+              book.judulBuku
+                  .toLowerCase()
+                  .contains(query)
+                  ||
+                  book.pengarang
+                      .toLowerCase()
+                      .contains(query)
+                  ||
+                  book.penerbit
+                      .toLowerCase()
+                      .contains(query)
+                  ||
+                  book.isbn
+                      .toLowerCase()
+                      .contains(query);
+          }).toList();
     });
   }
 
@@ -55,7 +86,14 @@ class _BooksScreenState extends State<BooksScreen> {
       /// FAB
       floatingActionButton: AppFab(
         onPressed: () {
-          // Aksi saat FAB ditekan, misalnya navigasi ke halaman tambah buku
+          showBookFormBottomSheet(
+
+            context: context,
+
+            onSuccess: () {
+              loadBooks();
+            },
+          );
         }
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
@@ -83,8 +121,267 @@ class _BooksScreenState extends State<BooksScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+
                     /// SEARCH BAR
-                    //const Searchbar(),
+                    Searchbar(
+
+                      controller: searchController,
+                      onChanged: searchBooks,
+                      hintText: 'Cari buku...',
+
+                      onFilterTap: () {
+
+                        showModalBottomSheet(
+
+                          context: context,
+
+                          builder: (context) {
+
+                            return Container(
+
+                              padding: const EdgeInsets.all(24),
+
+                              child: Column(
+
+                                mainAxisSize: MainAxisSize.min,
+
+                                children: [
+
+                                  const Text(
+
+                                    'Filter Buku',
+
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+
+                                  const SizedBox(height: 24),
+
+                                  /// TERBARU
+                                  ListTile(
+
+                                    leading: const Icon(
+                                      LucideIcons.clock3,
+                                    ),
+
+                                    title: const Text(
+                                      'Urutkan Terbaru',
+                                    ),
+
+                                    onTap: () {
+
+                                      setState(() {
+
+                                        activeFilter = 'Terbaru';
+
+                                        filteredBooks.sort(
+
+                                              (a, b) =>
+
+                                              b.idBuku.compareTo(
+                                                a.idBuku,
+                                              ),
+                                        );
+                                      });
+
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+
+                                  /// A-Z
+                                  ListTile(
+
+                                    leading: const Icon(
+                                      LucideIcons.arrowUpAZ,
+                                    ),
+
+                                    title: const Text(
+                                      'Urutkan Judul A-Z',
+                                    ),
+
+                                    onTap: () {
+
+                                      setState(() {
+
+                                        activeFilter = 'Judul A-Z';
+
+                                        filteredBooks.sort(
+
+                                              (a, b) =>
+
+                                              a.judulBuku.compareTo(
+                                                b.judulBuku,
+                                              ),
+                                        );
+                                      });
+
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+
+                                  /// STOK TERSEDIA
+                                  ListTile(
+
+                                    leading: const Icon(
+                                      LucideIcons.packageCheck,
+                                    ),
+
+                                    title: const Text(
+                                      'Stok Tersedia',
+                                    ),
+
+                                    onTap: () {
+
+                                      setState(() {
+
+                                        activeFilter = 'Stok Tersedia';
+
+                                        filteredBooks = books.where(
+
+                                              (book) =>
+
+                                          (int.tryParse(
+                                            book.stokTersedia.toString(),
+                                          ) ?? 0) > 0,
+
+                                        ).toList();
+                                      });
+
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+
+                                  /// STOK HABIS
+                                  ListTile(
+
+                                    leading: const Icon(
+                                      LucideIcons.packageX,
+                                    ),
+
+                                    title: const Text(
+                                      'Stok Habis',
+                                    ),
+
+                                    onTap: () {
+
+                                      setState(() {
+
+                                        activeFilter = 'Stok Habis';
+
+                                        filteredBooks = books.where(
+
+                                              (book) =>
+
+                                          (int.tryParse(
+                                            book.stokTersedia.toString(),
+                                          ) ?? 0) <= 0,
+
+                                        ).toList();
+                                      });
+
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+
+                                  /// RESET
+                                  ListTile(
+
+                                    leading: const Icon(
+                                      LucideIcons.refreshCcw,
+                                    ),
+
+                                    title: const Text(
+                                      'Reset Filter',
+                                    ),
+
+                                    onTap: () {
+
+                                      setState(() {
+
+                                        activeFilter = '';
+
+                                        filteredBooks = books;
+                                      });
+
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+
+                    if (activeFilter.isNotEmpty) ...[
+
+                      const SizedBox(height: 14),
+
+                      Container(
+
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+
+                        decoration: BoxDecoration(
+
+                          color:
+                          Colors.indigo
+                              .withOpacity(0.08),
+
+                          borderRadius:
+                          BorderRadius.circular(14),
+                        ),
+
+                        child: Row(
+
+                          children: [
+
+                            const Icon(
+                              LucideIcons.slidersHorizontal,
+                              size: 18,
+                              color: Colors.indigo,
+                            ),
+
+                            const SizedBox(width: 8),
+
+                            Expanded(
+                              child: Text(
+
+                                'Filter: $activeFilter',
+
+                                style: const TextStyle(
+                                  color: Colors.indigo,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+
+                            GestureDetector(
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  activeFilter = '';
+                                  filteredBooks = books;
+                                });
+                              },
+
+                              child: const Icon(
+                                LucideIcons.x,
+                                size: 18,
+                                color: Colors.indigo,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
 
                     const SizedBox(height: 28),
 
@@ -102,7 +399,7 @@ class _BooksScreenState extends State<BooksScreen> {
                           ),
                         ),
                         Text(
-                          '${books.length} Total',
+                          '${filteredBooks.length} Total',
                           style: TextStyle(
                             color: const Color(0xFF5A5CE5),
                             fontSize: 14,
@@ -124,20 +421,24 @@ class _BooksScreenState extends State<BooksScreen> {
                       ),
                     )
 
-                        : books.isEmpty
+                        : filteredBooks.isEmpty
 
                         ? const Center(
                       child: Padding(
                         padding: EdgeInsets.all(20),
                         child: Text(
                           'Belum ada data buku',
+                          style: TextStyle(
+                            color: Colors.indigo,
+                            fontSize: 18,
+                          ),
                         ),
                       ),
                     )
 
                         : Column(
 
-                      children: books.map((book) {
+                      children: filteredBooks.map((book) {
 
                         return Padding(
 
@@ -161,6 +462,43 @@ class _BooksScreenState extends State<BooksScreen> {
                                 context: context,
                                 book: book,
                               );
+                            },
+
+                            onEdit: () {
+
+                              showBookFormBottomSheet(
+
+                                context: context,
+
+                                onSuccess: () {
+                                  loadBooks();
+                                },
+
+                                book: book,
+                              );
+                            },
+
+                            onDelete: () async {
+                              final confirm = await showDeleteDialog(
+                                context: context,
+                                title: 'Hapus Buku',
+                                message: 'Yakin ingin menghapus ${book.judulBuku}?',
+                              );
+
+                              if(confirm == true) {
+                                await bukuController.deleteBook(book.idBuku,);
+                                loadBooks();
+
+                                ScaffoldMessenger.of(context)
+                                    .showSnackBar(
+                                  SnackBar(
+
+                                    content: const Text(
+                                      'Buku berhasil dihapus',
+                                    ),
+                                  ),
+                                );
+                              }
                             },
                           ),
                         );
@@ -186,6 +524,8 @@ class _BooksScreenState extends State<BooksScreen> {
     required String author,
     required String stock,
     required VoidCallback onTap,
+    required VoidCallback onEdit,
+    required VoidCallback onDelete,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -269,13 +609,13 @@ class _BooksScreenState extends State<BooksScreen> {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               IconButton(
-                onPressed: () {},
+                onPressed: onEdit,
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(8),
                 icon: const Icon(LucideIcons.pencil, size: 22, color: Color(0xFF5A5CE5)),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: onDelete,
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(8),
                 icon: const Icon(LucideIcons.trash2, size: 22, color: Colors.redAccent),

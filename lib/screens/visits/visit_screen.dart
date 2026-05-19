@@ -41,6 +41,19 @@ class VisitScreen extends StatefulWidget {
 
     String activeFilter = '';
 
+    String getVisitTitle() {
+      if(selectedDate == null) {
+        return 'Hari Ini';
+      }
+      final months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      return
+        '${selectedDate!.day} '
+            '${months[selectedDate!.month - 1]} '
+            '${selectedDate!.year}';
+    }
+
     @override
     void initState() {
       super.initState();
@@ -331,6 +344,7 @@ class VisitScreen extends StatefulWidget {
                           setState(() {
 
                             activeFilter = '';
+                            selectedDate = null;
                             filteredVisits = visits;
                           });
                         },
@@ -353,9 +367,10 @@ class VisitScreen extends StatefulWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text(
-                    'Hari Ini',
-                    style: TextStyle(
+                  Text(
+                    getVisitTitle(),
+
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF1F2041),

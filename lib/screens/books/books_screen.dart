@@ -9,6 +9,7 @@ import '../../widgets/fab.dart';
 import '../../widgets/book/book_detail_bottomsheet.dart';
 import '../../widgets/book/book_form_bottomsheet.dart';
 import '../../widgets/delete_confirm_dialog.dart';
+import '../../widgets/book/book_card.dart';
 
 /// Logic Import
 import '../../controllers/books_controller.dart';
@@ -446,7 +447,7 @@ class _BooksScreenState extends State<BooksScreen> {
                             bottom: 14,
                           ),
 
-                          child: _buildBookCard(
+                          child: BookCard(
 
                             title: book.judulBuku,
 
@@ -515,116 +516,6 @@ class _BooksScreenState extends State<BooksScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildBookCard({
-    required String image,
-    required String title,
-    required String author,
-    required String stock,
-    required VoidCallback onTap,
-    required VoidCallback onEdit,
-    required VoidCallback onDelete,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20), // Konsisten menggunakan radius 20
-        border: Border.all(color: Colors.grey.withOpacity(0.1)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// COLOURED IMAGE
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(
-              image,
-              width: 75,
-              height: 100,
-              fit: BoxFit.cover,
-            ),
-          ),
-
-          const SizedBox(width: 14),
-
-          /// INFO CONTENT
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3
-                  ),
-                  decoration: BoxDecoration(
-                    color: int.parse(stock) > 0
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                      int.parse(stock) > 0
-                          ? 'Stok: $stock'
-                          : 'Stok Habis',
-                    style: TextStyle(
-                      color: int.parse(stock) > 0
-                          ? Colors.green
-                          : Colors.red,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17, // Lebih pas untuk ukuran kartu mobile
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1F2041),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  author,
-                  style: TextStyle(
-                    color: Colors.grey.shade700,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          /// ACTION BUTTONS (Ditaruh di kanan/samping agar layout vertikal hemat tempat)
-          Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              IconButton(
-                onPressed: onEdit,
-                constraints: const BoxConstraints(),
-                padding: const EdgeInsets.all(8),
-                icon: const Icon(LucideIcons.pencil, size: 22, color: Color(0xFF5A5CE5)),
-              ),
-              IconButton(
-                onPressed: onDelete,
-                constraints: const BoxConstraints(),
-                padding: const EdgeInsets.all(8),
-                icon: const Icon(LucideIcons.trash2, size: 22, color: Colors.redAccent),
-              ),
-            ],
-          )
-        ],
-      ),
-    )
     );
   }
 }

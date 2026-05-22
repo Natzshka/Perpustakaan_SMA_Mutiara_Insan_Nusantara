@@ -1,9 +1,9 @@
-// lib/screens/navigation/main_navigation_screen.dart
-
+/// Package Import
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:salomon_bottom_bar/salomon_bottom_bar.dart';
 
+/// Screen Import
 import '../home/home_screen.dart';
 import '../visits/visit_screen.dart';
 import '../books/books_screen.dart';
@@ -12,9 +12,11 @@ import '../profile/profile_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
+  final Widget? childScreen;
   const MainNavigationScreen({
     super.key,
     this.initialIndex = 0,
+    this.childScreen,
   });
 
   @override
@@ -47,10 +49,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       // extendBody diaktifkan agar konten halaman bisa mengalir di bawah navbar transparan jika dibutuhkan
       extendBody: true,
 
-      body: IndexedStack(
-        index: currentIndex,
-        children: pages,
-      ),
+      body: widget.childScreen != null
+          ? widget.childScreen!
+          :IndexedStack(
+            index: currentIndex,
+            children: pages,
+          ),
 
       bottomNavigationBar: SafeArea(
         child: Padding(

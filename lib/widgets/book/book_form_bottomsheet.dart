@@ -44,7 +44,7 @@ Future<void> showBookFormBottomSheet({
 
       return SizedBox(
 
-        height: MediaQuery.of(context).size.height * 0.95,
+        height: MediaQuery.of(context).size.height * 0.92,
 
         child: Padding(
           padding: EdgeInsets.only(

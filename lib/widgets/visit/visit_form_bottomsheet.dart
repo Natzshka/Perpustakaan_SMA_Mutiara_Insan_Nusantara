@@ -40,7 +40,7 @@ Future<void> showVisitFormBottomSheet({
 
       return SizedBox(
         // Mempertahankan tinggi sesuai request awal
-        height: MediaQuery.of(context).size.height * 0.95,
+        height: MediaQuery.of(context).size.height * 0.92,
         child: Padding(
           padding: EdgeInsets.only(
             left: 24,

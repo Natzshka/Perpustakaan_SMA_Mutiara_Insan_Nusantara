@@ -1,7 +1,14 @@
+/// Package Import
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+/// Widget Import
 import '../../widgets/clock_card.dart';
+import '../navigation/main_navigation_screen.dart';
+
+/// Screen Import
+import '../transactions/borrow_screen.dart';
+import '../transactions/return_book_screen.dart';
 
 class TransactionScreen extends StatelessWidget {
   const TransactionScreen({super.key});
@@ -61,7 +68,12 @@ class TransactionScreen extends StatelessWidget {
                     subtitle:
                     'Input data peminjaman buku',
                     color: Colors.indigo,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const MainNavigationScreen(initialIndex: 3, childScreen: const BorrowScreen()),
+                          ));
+                    },
                   ),
 
                   _buildMenuCard(
@@ -70,7 +82,12 @@ class TransactionScreen extends StatelessWidget {
                     subtitle:
                     'Input data pengembalian buku',
                     color: Colors.green,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const MainNavigationScreen(initialIndex: 3, childScreen: const ReturnScreen()),
+                          ));
+                    },
                   ),
 
                   _buildMenuCard(

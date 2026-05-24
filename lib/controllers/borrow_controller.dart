@@ -249,4 +249,142 @@ class BorrowController {
       return e.toString();
     }
   }
+
+  Future<String> returnBook({
+
+    required int idDetail,
+    required int idBuku,
+    required int idPeminjaman,
+    required String? idAdmin,
+
+  }) async {
+
+    try {
+
+      /// UPDATE STATUS DETAIL
+      await SupabaseService.client
+          .from('detail_peminjaman')
+          .update({
+        'status': 'Dikembalikan',
+      })
+          .eq('id_detail', idDetail);
+
+      /// INSERT HISTORI
+      await SupabaseService.client
+
+          .from('pengembalian')
+
+          .insert({
+
+        'id_peminjaman':
+        idPeminjaman,
+
+        'id_detail':
+        idDetail,
+
+        'tanggal_kembali':
+        DateTime.now()
+            .toIso8601String(),
+
+        'keterangan':
+        'Selesai',
+
+        'id_admin':
+        idAdmin,
+      });
+
+      /// AMBIL STOK SEKARANG
+      final buku = await SupabaseService.client
+          .from('buku')
+          .select('stok_tersedia')
+          .eq('id_buku', idBuku)
+          .single();
+
+      final stok = buku['stok_tersedia'];
+
+      /// TAMBAH STOK
+      await SupabaseService.client
+          .from('buku')
+          .update({
+        'stok_tersedia': stok + 1,
+      })
+          .eq('id_buku', idBuku);
+
+      return 'success';
+
+    } catch (e) {
+
+      print('RETURN BOOK ERROR: $e');
+
+      return e.toString();
+    }
+  }
+
+  Future<void> updateBorrowStatus(
+      int idPeminjaman,
+      ) async {
+
+    try {
+
+      /// AMBIL DETAIL PEMINJAMAN
+      final details =
+      await SupabaseService.client
+
+          .from('detail_peminjaman')
+
+          .select('status')
+
+          .eq(
+        'id_peminjaman',
+        idPeminjaman,
+      );
+
+      final totalBooks =
+          details.length;
+
+      final returnedBooks =
+          details.where(
+                (item) =>
+            item['status'] ==
+                'Dikembalikan',
+          ).length;
+
+      String status;
+
+      if (returnedBooks == 0) {
+
+        status = 'Dipinjam';
+
+      } else if (
+      returnedBooks < totalBooks
+      ) {
+
+        status =
+        'Dikembalikan sebagian';
+
+      } else {
+
+        status =
+        'Dikembalikan semua';
+      }
+
+      /// UPDATE STATUS PEMINJAMAN
+      await SupabaseService.client
+
+          .from('peminjaman')
+
+          .update({
+        'status': status,
+      })
+
+          .eq(
+        'id_peminjaman',
+        idPeminjaman,
+      );
+
+    } catch (e) {
+
+      print(e.toString());
+    }
+  }
 }

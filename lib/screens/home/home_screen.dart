@@ -3,10 +3,140 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:perpustakaan_yasmin/screens/navigation/main_navigation_screen.dart';
 
 import '../../core/session.dart';
+import '../../core/services/supabase_service.dart';
 import '../../widgets/clock_card.dart';
+import '../../core/route_observer.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with RouteAware {
+
+  int totalBooks = 0;
+  int totalBorrows = 0;
+  int totalReturns = 0;
+  int totalVisits = 0;
+
+  bool isLoading = true;
+
+  @override
+  void didChangeDependencies() {
+
+    super.didChangeDependencies();
+
+    routeObserver.subscribe(
+      this,
+      ModalRoute.of(context)!,
+    );
+  }
+
+  @override
+  void didPopNext() {
+
+    /// refresh statistik
+    loadStatistics();
+
+    super.didPopNext();
+  }
+
+  @override
+  void dispose() {
+
+    routeObserver.unsubscribe(this);
+
+    super.dispose();
+  }
+
+  Future<void> loadStatistics() async {
+
+    try {
+
+      /// TOTAL BUKU
+      final books =
+      await SupabaseService.client
+          .from('buku')
+          .select();
+
+      /// TOTAL PEMINJAMAN AKTIF
+      final borrows =
+      await SupabaseService.client
+          .from('peminjaman')
+          .select()
+          .inFilter(
+        'status',
+        [
+          'Dipinjam',
+          'Sebagian',
+        ],
+      );
+
+      /// TOTAL PENGEMBALIAN
+      final returns =
+      await SupabaseService.client
+          .from('pengembalian')
+          .select();
+
+      /// TANGGAL HARI INI
+      final now = DateTime.now();
+
+      final startOfDay = DateTime(
+        now.year,
+        now.month,
+        now.day,
+      );
+
+      final endOfDay = DateTime(
+        now.year,
+        now.month,
+        now.day + 1,
+      );
+
+      /// TOTAL KUNJUNGAN HARI INI
+      final visits =
+      await SupabaseService.client
+
+          .from('log_kunjungan')
+
+          .select()
+
+          .gte(
+        'tanggal_kunjungan',
+        startOfDay.toIso8601String(),
+      )
+
+          .lt(
+        'tanggal_kunjungan',
+        endOfDay.toIso8601String(),
+      );
+
+      setState(() {
+
+        totalBooks = books.length;
+
+        totalBorrows = borrows.length;
+
+        totalReturns = returns.length;
+
+        totalVisits = visits.length;
+
+        isLoading = false;
+      });
+
+    } catch (e) {
+
+      print(e.toString());
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadStatistics();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +249,7 @@ class HomeScreen extends StatelessWidget {
                   _buildStatCard(
                     icon: LucideIcons.bookCopy,
                     title: 'Buku Dipinjam',
-                    value: '124',
+                    value: totalBorrows.toString(),
                     onIconTap: () {
                       Navigator.push(
                         context,
@@ -151,7 +281,7 @@ class HomeScreen extends StatelessWidget {
                   _buildStatCard(
                     icon: LucideIcons.barChart2,
                     title: 'Log Kunjungan',
-                    value: '42',
+                    value: totalVisits.toString(),
                     onIconTap: () {
                       Navigator.push(
                           context,
@@ -183,7 +313,7 @@ class HomeScreen extends StatelessWidget {
                   _buildStatCard(
                     icon: LucideIcons.bookOpen,
                     title: 'Total Buku',
-                    value: '2,840',
+                    value: totalBooks.toString(),
                     onIconTap: () {
                       Navigator.push(
                           context,
@@ -215,7 +345,7 @@ class HomeScreen extends StatelessWidget {
                   _buildStatCard(
                     icon: LucideIcons.bookOpenCheck,
                     title: 'Buku Kembali',
-                    value: '121',
+                    value: totalReturns.toString(),
                     onIconTap: () {
                       Navigator.push(
                           context,
@@ -382,7 +512,19 @@ class HomeScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              isLoading
+
+                  ? const SizedBox(
+
+                width: 20,
+                height: 20,
+
+                child:
+                CircularProgressIndicator(
+                  strokeWidth: 2,
+                ),
+              )
+                  : Text(
                 value,
                 style: const TextStyle(
                   fontSize: 24,

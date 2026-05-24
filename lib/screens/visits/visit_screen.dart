@@ -461,7 +461,10 @@ class VisitScreen extends StatefulWidget {
                 }).toList(),
               ),
 
-              const SizedBox(height: 100),
+              // Spacer bawah agar list item terakhir tidak tertimpa navbar transparan
+              const SizedBox(height: 120),
+
+              // const SizedBox(height: 100),
             ],
           ),
         ),

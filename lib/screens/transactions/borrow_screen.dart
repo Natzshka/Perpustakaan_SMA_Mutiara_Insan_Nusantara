@@ -39,6 +39,10 @@ class _BorrowScreenState extends State<BorrowScreen> {
 
   final BukuController bukuController = BukuController();
 
+  String activeFilter = 'Aktif';
+
+
+
   @override
   void initState() {
     super.initState();
@@ -54,7 +58,14 @@ class _BorrowScreenState extends State<BorrowScreen> {
 
       borrows = result;
 
-      filteredBorrows = result;
+      filteredBorrows = result.where(
+
+            (item) =>
+
+        item.status !=
+            'Dikembalikan semua',
+
+      ).toList();
 
       isLoading = false;
     });
@@ -183,6 +194,37 @@ class _BorrowScreenState extends State<BorrowScreen> {
                             ListTile(
 
                               leading: const Icon(
+                                LucideIcons.bookOpen,
+                              ),
+
+                              title: const Text(
+                                'Aktif',
+                              ),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  activeFilter = 'Aktif';
+
+                                  filteredBorrows =
+                                      borrows.where(
+
+                                            (item) =>
+
+                                        item.status !=
+                                            'Dikembalikan semua',
+
+                                      ).toList();
+                                });
+
+                                Navigator.pop(context);
+                              },
+                            ),
+
+                            ListTile(
+
+                              leading: const Icon(
                                 LucideIcons.clock3,
                               ),
 
@@ -239,6 +281,60 @@ class _BorrowScreenState extends State<BorrowScreen> {
                             ListTile(
 
                               leading: const Icon(
+                                LucideIcons.checkCheck,
+                              ),
+
+                              title: const Text(
+                                'Selesai',
+                              ),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  activeFilter = 'Selesai';
+
+                                  filteredBorrows =
+                                      borrows.where(
+
+                                            (item) =>
+
+                                        item.status ==
+                                            'Dikembalikan semua',
+
+                                      ).toList();
+                                });
+
+                                Navigator.pop(context);
+                              },
+                            ),
+
+                            ListTile(
+
+                              leading: const Icon(
+                                LucideIcons.list,
+                              ),
+
+                              title: const Text(
+                                'Semua',
+                              ),
+
+                              onTap: () {
+
+                                setState(() {
+
+                                  activeFilter = 'Semua';
+
+                                  filteredBorrows = borrows;
+                                });
+
+                                Navigator.pop(context);
+                              },
+                            ),
+
+                            ListTile(
+
+                              leading: const Icon(
                                 LucideIcons.refreshCcw,
                               ),
 
@@ -250,12 +346,20 @@ class _BorrowScreenState extends State<BorrowScreen> {
 
                                 setState(() {
 
-                                  filteredBorrows = borrows;
+                                  activeFilter = 'Aktif';
+
+                                  filteredBorrows =
+                                      borrows.where(
+
+                                            (item) =>
+
+                                        item.status !=
+                                            'Dikembalikan semua',
+
+                                      ).toList();
 
                                   searchController.clear();
                                 });
-
-                                Navigator.pop(context);
                               },
                             ),
                           ],
@@ -265,6 +369,73 @@ class _BorrowScreenState extends State<BorrowScreen> {
                   );
                 },
               ),
+
+              if (activeFilter.isNotEmpty) ...[
+
+                const SizedBox(height: 14),
+
+                Container(
+
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+
+                  decoration: BoxDecoration(
+
+                    color:
+                    Colors.indigo
+                        .withOpacity(0.08),
+
+                    borderRadius:
+                    BorderRadius.circular(14),
+                  ),
+
+                  child: Row(
+
+                    children: [
+
+                      const Icon(
+                        LucideIcons.slidersHorizontal,
+                        size: 18,
+                        color: Colors.indigo,
+                      ),
+
+                      const SizedBox(width: 8),
+
+                      Expanded(
+                        child: Text(
+
+                          'Filter: $activeFilter',
+
+                          style: const TextStyle(
+                            color: Colors.indigo,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+
+                      GestureDetector(
+
+                        onTap: () {
+
+                          setState(() {
+
+                            activeFilter = '';
+                            filteredBorrows = borrows;
+                          });
+                        },
+
+                        child: const Icon(
+                          LucideIcons.x,
+                          size: 18,
+                          color: Colors.indigo,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 28),
 
@@ -389,6 +560,7 @@ class _BorrowScreenState extends State<BorrowScreen> {
                 }).toList(),
               ),
 
+              // Spacer bawah agar list item terakhir tidak tertimpa navbar transparan
               const SizedBox(height: 120),
             ],
           ),

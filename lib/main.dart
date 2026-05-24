@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:perpustakaan_yasmin/screens/home/home_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'screens/auth/login_screen.dart';
+import 'core/route_observer.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +27,7 @@ class LibraryApp extends StatelessWidget {
         useMaterial3: true,
         colorSchemeSeed: Colors.indigo,
       ),
+      navigatorObservers: [routeObserver],
       home: const LoginScreen(),
     );
   }

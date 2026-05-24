@@ -6,7 +6,7 @@ class ReturnCard extends StatelessWidget {
   final String borrowerName;
   final String bookTitle;
   final String returnDate;
-  final String fine;
+  final String status;
 
   final VoidCallback onTap;
 
@@ -15,14 +15,30 @@ class ReturnCard extends StatelessWidget {
     required this.borrowerName,
     required this.bookTitle,
     required this.returnDate,
-    required this.fine,
+    required this.status,
     required this.onTap,
   });
+
+  String getStatusLabel() {
+
+    switch (status) {
+
+      case 'Dikembalikan semua':
+        return 'Selesai';
+
+      case 'Dikembalikan sebagian':
+        return 'Sebagian';
+
+      default:
+        return 'Dipinjam';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
 
-    final bool hasFine = fine != 'Rp0';
+    final bool isReturned =
+        status == 'Dikembalikan semua';
 
     return GestureDetector(
 
@@ -94,6 +110,8 @@ class ReturnCard extends StatelessWidget {
 
                   Text(
                     bookTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
 
                   const SizedBox(height: 6),
@@ -113,19 +131,23 @@ class ReturnCard extends StatelessWidget {
 
             Container(
 
-              padding:
-              const EdgeInsets.symmetric(
+              padding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 6,
               ),
 
               decoration: BoxDecoration(
 
-                color: hasFine
+                color:
+                status == 'Dikembalikan semua'
+
+                    ? Colors.green.withOpacity(0.1)
+
+                    : status == 'Dikembalikan sebagian'
 
                     ? Colors.orange.withOpacity(0.1)
 
-                    : Colors.green.withOpacity(0.1),
+                    : Colors.red.withOpacity(0.1),
 
                 borderRadius:
                 BorderRadius.circular(12),
@@ -133,14 +155,20 @@ class ReturnCard extends StatelessWidget {
 
               child: Text(
 
-                fine,
+                getStatusLabel(),
 
                 style: TextStyle(
 
                   color:
-                  hasFine
+                  status == 'Dikembalikan semua'
+
+                      ? Colors.green
+
+                      : status == 'Dikembalikan sebagian'
+
                       ? Colors.orange
-                      : Colors.green,
+
+                      : Colors.red,
 
                   fontWeight: FontWeight.bold,
                 ),

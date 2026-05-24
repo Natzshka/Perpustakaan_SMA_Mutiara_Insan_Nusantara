@@ -1,6 +1,7 @@
 /// Package Import
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:perpustakaan_yasmin/screens/transactions/return_history_screen.dart';
 
 /// Widget Import
 import '../../widgets/clock_card.dart';
@@ -96,7 +97,12 @@ class TransactionScreen extends StatelessWidget {
                     subtitle:
                     'Riwayat aktivitas buku',
                     color: Colors.orange,
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const MainNavigationScreen(initialIndex: 3, childScreen: const ReturnHistoryScreen()),
+                          ));
+                    },
                   ),
 
                   _buildMenuCard(

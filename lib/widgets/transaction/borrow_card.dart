@@ -21,6 +21,21 @@ class BorrowCard extends StatelessWidget {
     required this.onEdit,
   });
 
+  String getStatusLabel() {
+
+    switch (status) {
+
+      case 'Dikembalikan semua':
+        return 'Selesai';
+
+      case 'Dikembalikan sebagian':
+        return 'Sebagian';
+
+      default:
+        return 'Dipinjam';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
 
@@ -147,10 +162,9 @@ class BorrowCard extends StatelessWidget {
 
                   decoration: BoxDecoration(
 
-                    color: isLate
-
+                    color:
+                    isLate
                         ? Colors.red.withOpacity(0.1)
-
                         : Colors.green.withOpacity(0.1),
 
                     borderRadius:
@@ -159,7 +173,7 @@ class BorrowCard extends StatelessWidget {
 
                   child: Text(
 
-                    status,
+                    getStatusLabel(),
 
                     style: TextStyle(
 

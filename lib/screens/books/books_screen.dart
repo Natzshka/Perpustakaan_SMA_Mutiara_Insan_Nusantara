@@ -14,6 +14,7 @@ import '../../widgets/book/book_card.dart';
 /// Logic Import
 import '../../controllers/books_controller.dart';
 import '../../models/bukuModel.dart';
+import '../../core/route_observer.dart';
 
 class BooksScreen extends StatefulWidget {
   const BooksScreen({super.key});
@@ -22,7 +23,7 @@ class BooksScreen extends StatefulWidget {
   State<BooksScreen> createState() => _BooksScreenState();
 }
 
-class _BooksScreenState extends State<BooksScreen> {
+class _BooksScreenState extends State<BooksScreen> with RouteAware {
 
   final BukuController bukuController = BukuController();
 
@@ -34,6 +35,35 @@ class _BooksScreenState extends State<BooksScreen> {
   bool isLoading = true;
 
   String activeFilter = '';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    routeObserver.subscribe(
+      this,
+      ModalRoute.of(context)!,
+    );
+  }
+
+  @override
+  void didPopNext() {
+
+    /// refresh data
+    loadBooks();
+
+    super.didPopNext();
+  }
+
+  @override
+  void dispose() {
+
+    routeObserver.unsubscribe(this);
+
+    searchController.dispose();
+
+    super.dispose();
+  }
 
   @override
   void initState() {
